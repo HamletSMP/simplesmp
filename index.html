@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Simple SMP — Minecraft survival server</title>
+  <meta name="description" content="Simple SMP is a friendly Minecraft survival server. Explore, team up, build a shelter and hike the world.">
+  <meta name="theme-color" content="#0E1511">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+
+  <link rel="preload" as="image" href="Images/1-Explore.webp" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600&amp;family=Red+Hat+Display:wght@800;900&amp;display=swap">
+  <link rel="stylesheet" href="css/hero.css">
+
+  <script defer src="js/explosion-fx.js"></script>
+  <script defer src="js/boom-sound.js"></script>
+  <script defer src="js/firework-fx.js"></script>
+  <script defer src="js/hero.js"></script>
+  <script defer src="js/ticker.js"></script>
+  <script defer src="js/menu.js"></script>
+</head>
+<body>
+
+  <header class="menu-bar">
+    <div class="menu-bar__left">
+      <!-- The server address lives here, and only here. -->
+      <button class="copy-ip" type="button" data-ip="simplesmp.uk"><span class="copy-ip__label">Copy IP</span></button>
+      <p class="sr-only" id="copy-status" role="status"></p>
+    </div>
+
+    <a class="logo" href="./">Simple SMP</a>
+
+    <div class="menu">
+      <button class="menu__button" type="button" aria-expanded="false" aria-controls="site-menu">
+        <span class="menu__label">Menu</span>
+        <span class="menu__chevron" aria-hidden="true"></span>
+      </button>
+      <nav class="menu__panel" id="site-menu" aria-label="Main navigation">
+        <a href="how-to-join.html"><span>How to Join</span></a>
+        <a href="world.html"><span>World</span></a>
+        <a href="rules.html"><span>Rules</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="hero">
+    <button class="sound-toggle" type="button" aria-pressed="false" aria-label="Explosion sound" title="Explosion sound: off">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/>
+        <g class="sound-toggle__on">
+          <path d="M15.5 9a4.5 4.5 0 0 1 0 6"/>
+          <path d="M18.5 6.5a8 8 0 0 1 0 11"/>
+        </g>
+        <g class="sound-toggle__off">
+          <path d="M16 9.5l5 5"/>
+          <path d="M21 9.5l-5 5"/>
+        </g>
+      </svg>
+    </button>
+    <div class="hero__stage" role="button" tabindex="0" aria-label="Show the next photo">
+      <div class="hero__shaker">
+        <img class="slide is-current" src="Images/1-Explore.webp" width="2560" height="1440" alt="Starry night path beside a timber cabin and a lit farm" fetchpriority="high" decoding="async" draggable="false">
+        <img class="slide" src="Images/2-Team.webp" width="1344" height="756" alt="Furnace room with a player in iron armour" fetchpriority="low" decoding="async" draggable="false">
+        <img class="slide" src="Images/3-Rule.webp" width="1344" height="756" alt="Spawn plaza at night with glowing lanterns" fetchpriority="low" decoding="async" draggable="false">
+        <img class="slide" src="Images/4-Shelter.webp" width="2560" height="1440" alt="Looking out through wooden double doors at a torchlit garden" fetchpriority="low" decoding="async" draggable="false">
+        <img class="slide" src="Images/5-Hike.webp" width="1344" height="756" alt="Lakeside forest below a tall cliff" fetchpriority="low" decoding="async" draggable="false">
+
+        <div class="word-stage" aria-hidden="true"></div>
+        <canvas class="hero__wreck" aria-hidden="true"></canvas>
+        <canvas class="hero__fx" aria-hidden="true"></canvas>
+        <div class="word-stage word-stage--blast" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="sr-only" id="hero-status" aria-live="polite"></p>
+  </main>
+
+  <!-- js/ticker.js repeats the address and mixes the Discord logo in at random spots (always two or
+       more on screen); clicking any address copies it
+       (js/hero.js). Hidden from screen readers: the Copy IP button does the same job. -->
+  <!-- Fireworks for a copied address are drawn here (js/firework-fx.js). -->
+  <canvas class="firework-fx" aria-hidden="true"></canvas>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <div class="ticker__group"><span>simplesmp.uk</span><div class="ticker__logo"><img src="Images/discord-logo.png" width="622" height="122" alt="" draggable="false"></div></div>
+    </div>
+  </div>
+
+</body>
+</html>

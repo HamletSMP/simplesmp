@@ -1,0 +1,11 @@
+# Original full-size photos: the site uses the .webp versions
+*.png
+!Images/discord-logo.png
+
+# Design drafts, not part of the site
+stitch_simple_smp_website_design/
+
+# Tooling and Windows leftovers
+.claude/
+desktop.ini
+Thumbs.db
