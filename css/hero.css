@@ -276,8 +276,7 @@ body {
 .hero {
   position: relative;
   isolation: isolate;
-  height: 100vh;
-  height: 100dvh;
+  height: 100vh; /* not dvh: see main > section in pages.css */
   background: var(--color-forest-deep);
 }
 
@@ -420,6 +419,9 @@ body {
 .word-stage {
   position: absolute;
   inset: var(--shake-pad);
+  bottom: auto;
+  height: 100vh;
+  height: 100svh; /* centred in the part above a phone's address bar */
   z-index: 1;
   display: grid;
   place-items: center;

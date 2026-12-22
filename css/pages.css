@@ -9,11 +9,6 @@ html {
   scroll-snap-type: y mandatory;
 }
 
-html.sliding {
-  scroll-behavior: auto;
-  scroll-snap-type: none;
-}
-
 main > section {
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -21,8 +16,10 @@ main > section {
 
 main > section:not(.hero) {
   position: relative;
+  /* vh, not dvh: on phones dvh changes when the address bar slides away, which
+     moved every section just after a swipe had landed. The contents are sized
+     in svh for the same reason, so they always fit above the bar. */
   min-height: 100vh;
-  min-height: 100dvh;
   line-height: 1.5;
 }
 
@@ -89,7 +86,7 @@ main > .hero::before {
 .page-hero {
   display: flex;
   align-items: flex-end;
-  min-height: clamp(200px, 46dvh, 460px);
+  min-height: clamp(200px, 46svh, 460px);
   padding: calc(var(--bar-h) + var(--safe-top) + 40px) max(var(--page-pad), var(--safe-right)) 40px max(var(--page-pad), var(--safe-left));
 }
 
@@ -115,11 +112,11 @@ main > .hero::before {
 .scatter {
   max-width: calc(var(--page-w) + 2 * var(--page-pad));
   margin: 0 auto;
-  padding: 24px max(var(--page-pad), var(--safe-right)) calc(4dvh + var(--safe-bottom)) max(var(--page-pad), var(--safe-left));
+  padding: 24px max(var(--page-pad), var(--safe-right)) calc(4svh + var(--safe-bottom)) max(var(--page-pad), var(--safe-left));
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 20px;
-  row-gap: clamp(14px, min(6vw, 5dvh), 88px);
+  row-gap: clamp(14px, min(6vw, 5svh), 88px);
   align-items: start;
 }
 
@@ -167,13 +164,13 @@ main > .hero::before {
 
 /* Reserve space for the book without clipping longer text or zoomed layouts. */
 #rules .page-hero {
-  min-height: clamp(172px, 36dvh, 440px);
+  min-height: clamp(172px, 36svh, 440px);
   padding-block: calc(var(--bar-h) + var(--safe-top) + 16px) 24px;
 }
 
 .scatter--book {
-  row-gap: clamp(10px, 2.8dvh, 48px);
-  padding-block: 1.5dvh max(2dvh, var(--safe-bottom));
+  row-gap: clamp(10px, 2.8svh, 48px);
+  padding-block: 1.5svh max(2svh, var(--safe-bottom));
 }
 
 .scatter--book .p-book { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
@@ -201,19 +198,19 @@ main > .hero::before {
 
 @media (max-width: 699px) {
   .page-hero {
-    min-height: 41dvh;
+    min-height: 41svh;
   }
 
   .scatter:not(.scatter--book) {
-    row-gap: clamp(12px, 4dvh, 40px);
+    row-gap: clamp(12px, 4svh, 40px);
   }
 
   #rules .page-hero {
-    min-height: 32dvh;
+    min-height: 32svh;
   }
 
   .scatter--book {
-    row-gap: clamp(8px, 2.3dvh, 30px);
+    row-gap: clamp(8px, 2.3svh, 30px);
   }
 
   .scatter > * {
@@ -267,7 +264,7 @@ main > .hero::before {
 .join__steps li:nth-child(5) { --nudge: .9rem; }
 
 @media (max-width: 699px) {
-  #how-to-join .page-hero { min-height: 28dvh; padding-bottom: 20px; }
+  #how-to-join .page-hero { min-height: 28svh; padding-bottom: 20px; }
   .scatter--join > .join__intro { margin-left: 8%; }
   .scatter--join > .join--java { margin-left: 0; }
   .scatter--join > .join--bedrock { margin-left: 16%; }
@@ -432,7 +429,7 @@ main > .hero::before {
   min-width: 2ch;
   color: #fff;
   font-family: var(--font-display);
-  font-size: min(13.5vw, 34dvh, 9.5rem);
+  font-size: min(13.5vw, 34svh, 9.5rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.05;
@@ -493,14 +490,14 @@ main > .hero::before {
 
 /* An upright phone: the numbers run top to bottom, each with its label beside it. */
 @media (max-width: 599px) and (min-height: 501px) {
-  #world .page-hero { min-height: 0; padding-top: calc(var(--bar-h) + var(--safe-top) + 4dvh); padding-bottom: 0; }
-  #world .scatter { padding-top: 2.5dvh; }
+  #world .page-hero { min-height: 0; padding-top: calc(var(--bar-h) + var(--safe-top) + 4svh); padding-bottom: 0; }
+  #world .scatter { padding-top: 2.5svh; }
   .server { width: 100%; }
-  .server__ticker { flex-direction: column; gap: 0; margin: 0 0 2.5dvh; }
+  .server__ticker { flex-direction: column; gap: 0; margin: 0 0 2.5svh; }
   .server__unit { display: flex; align-items: baseline; gap: 14px; font-size: 1.25rem; }
   .server__unit:first-child { margin-right: 0; }
   .server__unit b,
-  .server__unit b[data-unit="days"] { min-width: 2ch; font-size: min(28vw, 14dvh); line-height: 1; text-align: left; }
+  .server__unit b[data-unit="days"] { min-width: 2ch; font-size: min(28vw, 14svh); line-height: 1; text-align: left; }
 }
 
 /* A phone on its side: tighten World so the whole ticker fits on screen. */
@@ -509,7 +506,7 @@ main > .hero::before {
   #world .page-hero h1 { font-size: 3rem; }
   #world .scatter { padding-top: 12px; }
   .server__ticker { margin: 2px 0 10px; }
-  .server__unit b { font-size: min(13.5vw, 30dvh); }
+  .server__unit b { font-size: min(13.5vw, 30svh); }
 }
 
 /* Closed inventory icon and animated book share the same grid cell. */
@@ -529,7 +526,7 @@ main > .hero::before {
 
 /* Extra canvas space above the cover accommodates upright pages. */
 .book-flip {
-  width: clamp(210px, min(72vw, 48dvh), 470px);
+  width: clamp(210px, min(72vw, 48svh), 470px);
   height: auto;
   margin-top: -19%;
   margin-bottom: -4%;
