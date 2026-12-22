@@ -19,6 +19,11 @@
   const bottom = document.querySelector('#rules');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
+  // iPhone and iPad scroll natively: CSS scroll snap already moves one section per
+  // swipe, and scrolling from here as well made Safari fight itself.
+  const nativeBounce = navigator.maxTouchPoints > 0 && CSS.supports('-webkit-touch-callout', 'none');
+  if (nativeBounce) return;
+
   // One vertical gesture selects one adjacent screen. Leave room for
   // normal reading in sections that overflow on small or zoomed screens.
   const panels = Array.from(document.querySelectorAll('main > section'));
@@ -107,8 +112,6 @@
     if (animation) stopSlide();
   });
 
-  const nativeBounce = navigator.maxTouchPoints > 0 && CSS.supports('-webkit-touch-callout', 'none');
-  if (nativeBounce) return;
   root.classList.add('custom-bounce');
 
   let edge = null;

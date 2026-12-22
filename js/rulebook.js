@@ -201,7 +201,20 @@
       if (progress < .32) cover(closed,1-ease((progress-.18)/.14),false);
     }
 
+    // Phones hold the book still while the page moves, and draw it at half rate.
+    let scrolledAt = -Infinity;
+    if (touch.matches) {
+      addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
+    }
+
     function draw(now) {
+      if (touch.matches) {
+        if (now - scrolledAt < 140) last = now;
+        if (now - last < 30) {
+          frame = visible || target || progress ? requestAnimationFrame(draw) : 0;
+          return;
+        }
+      }
       const dt = Math.max(0, Math.min(40,now-last));
       last = now;
       progress = target ? Math.min(1,progress+dt/460) : Math.max(0,progress-dt/350);
@@ -226,7 +239,12 @@
         frame = requestAnimationFrame(draw);
       }
     }
-    ctx.scale(1.5,1.5);
+    // Phones show the book small, so they draw fewer pixels.
+    if (touch.matches) {
+      canvas.width = 800;
+      canvas.height = 620;
+    }
+    ctx.scale(canvas.width/800,canvas.width/800);
     ctx.translate(0,140);
     ctx.imageSmoothingEnabled = false;
     source.onload = buildSprite;
