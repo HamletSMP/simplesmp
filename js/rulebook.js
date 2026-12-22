@@ -204,7 +204,7 @@
     // Phones hold the book still while the page moves, and draw it at half rate.
     let scrolledAt = -Infinity;
     if (touch.matches) {
-      addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
+      addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true, capture: true }); // capture: on iPhone it is <main> that scrolls
     }
 
     function draw(now) {

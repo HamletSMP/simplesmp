@@ -3,14 +3,19 @@
   'use strict';
 
   const ticker = document.querySelector('.ticker');
+  const main = document.querySelector('main');
+  // iPhone and iPad scroll the sections inside <main> (see css/pages.css) and
+  // have their own bounce at the ends. Elsewhere the page itself scrolls.
+  const isIos = navigator.maxTouchPoints > 0 && CSS.supports('-webkit-touch-callout', 'none');
+  const scrolled = () => (isIos ? main.scrollTop : window.scrollY);
 
   function update() {
-    const progress = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.25)));
+    const progress = Math.min(1, Math.max(0, scrolled() / (window.innerHeight * 0.25)));
     ticker.style.visibility = progress === 1 ? 'hidden' : 'visible';
     ticker.style.opacity = String(1 - progress);
   }
 
-  window.addEventListener('scroll', update, { passive: true });
+  (isIos ? main : window).addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
   window.addEventListener('pageshow', update);
   update();
@@ -20,9 +25,19 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
   // Swiping is left to the browser: CSS scroll snap moves one section at a time.
-  // iPhone and iPad also have their own bounce at the ends.
-  const nativeBounce = navigator.maxTouchPoints > 0 && CSS.supports('-webkit-touch-callout', 'none');
-  if (nativeBounce) return;
+  if (isIos) {
+    // After opening a link such as /#how-to-join, Safari kept pulling the page
+    // back to that section. Scroll there directly instead of following the link.
+    document.addEventListener('click', event => {
+      const link = event.target instanceof Element && event.target.closest('a[href^="#"]');
+      const section = link && document.getElementById(link.hash.slice(1));
+      if (!section) return;
+      event.preventDefault();
+      history.replaceState(null, '', link.hash);
+      main.scrollTo({ top: section.offsetTop, behavior: reduced.matches ? 'auto' : 'smooth' });
+    });
+    return;
+  }
   root.classList.add('custom-bounce');
 
   let edge = null;
