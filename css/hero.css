@@ -9,8 +9,8 @@
   --color-teal-bright: #65D6E5;
   --color-teal-pale: #8FF2FF;
 
-  /* Colour of the banner shadows, as an R G B triplet: a green-tinted black. */
-  --shade: 5 11 8;
+  /* Colour of the banner shadows, as an R G B triplet: plain black. */
+  --shade: 0 0 0;
 
   --font-display: "Red Hat Display", "Arial Black", system-ui, sans-serif;
   --font-ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -46,11 +46,8 @@
 
 html,
 body {
-  height: 100%;
   margin: 0;
-  overflow: hidden;
-  overscroll-behavior: none;
-  background: var(--color-forest-deep);
+  background: #000; /* also colours the strip around the iPhone camera */
   color: var(--color-sage);
   font-family: var(--font-ui);
   -webkit-text-size-adjust: 100%;
@@ -277,8 +274,10 @@ body {
 /* ---------- Hero ---------- */
 
 .hero {
-  position: fixed;
-  inset: 0;
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100dvh;
   background: var(--color-forest-deep);
 }
 
@@ -551,6 +550,7 @@ body {
   user-select: none;
   -webkit-user-select: none;
 }
+
 
 /* Two identical groups side by side; sliding left by half the track
    (one group) lands on an identical picture, so the loop is seamless. */
