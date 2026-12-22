@@ -23,6 +23,29 @@ main > section:not(.hero) {
   line-height: 1.5;
 }
 
+/* iPhone and iPad: the sections scroll inside <main>, which always fills the space
+   above Safari's address bar. When the page itself scrolled, the bar slid in
+   and out, and the last section came to rest in the wrong place, then jumped. */
+@supports (-webkit-touch-callout: none) {
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  html { scroll-snap-type: none; }
+
+  main {
+    position: fixed;
+    inset: 0;
+    overflow: hidden auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+  }
+
+  main > .hero { height: 100%; }
+  main > section:not(.hero) { min-height: 100%; }
+}
+
 /* Let iPhone Safari handle the rubber band. Other browsers use the
    same stationary snap points and move the picture and text together. */
 html.custom-bounce {
@@ -547,7 +570,8 @@ main > .hero::before {
   font-display: swap;
 }
 
-.has-book { overflow: hidden; }
+.has-book,
+.has-book main { overflow: hidden; }
 
 .mcbook {
   position: fixed;
@@ -636,6 +660,6 @@ main > .hero::before {
   :root { --page-pad: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html, main { scroll-behavior: auto; }
 
 }
