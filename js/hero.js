@@ -9,17 +9,14 @@
   const COPIED_MS = 1800;
   const COPY_FAILED_MS = 5000;
   const TICKER_COPIED_MS = 1200;
+  const IP_SHINE_MS = 1000; // matches ip-shine in css/pages.css
+  const IP_BUBBLES = 8; // each one is placed in css/pages.css
   const TICKER_CHECK_MS = 250;
   const TICKER_ITEM = '.ticker__group > span';
   const SWIPE_MIN_PX = 24;
   const FONT_WAIT_MS = 2500;
   const ANNOUNCE_DELAY_MS = 60;
   const WORD_FONT = '800 48px "Red Hat Display"';
-  const NEXT_KEYS = new Set([' ', 'Spacebar', 'ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown']);
-  const ACTIVATION_KEYS = new Set([' ', 'Spacebar']);
-  const FORM_FIELDS = 'input, select, textarea';
-  const INTERACTIVE = `a, button, ${FORM_FIELDS}`;
-
   const rand = (min, max) => min + Math.random() * (max - min);
 
   /**
@@ -158,10 +155,69 @@
   }
 
   /**
+   * The addresses inside the How to Join steps: bubbles rise on hover (CSS), and
+   * a copied address gets a one-second multicolour shine. It then says "copied!"
+   * until a different address is copied.
+   * @param {() => void} onCopied runs after each successful copy
+   * @returns {(address: string) => void} call when an address is copied elsewhere on the page
+   */
+  function initIpLinks(buttons, announce, onCopied) {
+    const links = buttons.map((button) => ({
+      button,
+      address: button.dataset.ip || '',
+      text: button.querySelector('.ip-link__text'),
+      isCopied: false,
+      timer: 0
+    }));
+
+    const showText = (link) => { link.text.textContent = link.isCopied ? 'copied!' : link.address; };
+
+    /** Only one address can be on the clipboard, so any other link goes back to showing its own. */
+    function releaseOthers(address) {
+      links.filter((link) => link.isCopied && link.address !== address).forEach((link) => {
+        link.isCopied = false;
+        clearTimeout(link.timer);
+        link.button.classList.remove('is-shining');
+        showText(link);
+      });
+    }
+
+    links.forEach((link) => {
+      const { button, address } = link;
+      const bubbles = document.createElement('span');
+      bubbles.className = 'ip-link__bubbles';
+      bubbles.setAttribute('aria-hidden', 'true');
+      bubbles.append(...Array.from({ length: IP_BUBBLES }, () => document.createElement('i')));
+      button.append(bubbles);
+
+      button.addEventListener('click', async () => {
+        const didCopy = await copyText(address);
+        clearTimeout(link.timer);
+        button.classList.remove('is-shining');
+        announce(didCopy ? `Server IP copied: ${address}` : `Could not copy. The server IP is ${address}`);
+        if (!didCopy) {
+          link.text.textContent = 'not copied';
+          link.timer = setTimeout(() => showText(link), COPY_FAILED_MS);
+          return;
+        }
+        releaseOthers(address);
+        link.isCopied = true;
+        showText(link);
+        void button.offsetWidth; // restart the shine if it was still running
+        button.classList.add('is-shining');
+        link.timer = setTimeout(() => button.classList.remove('is-shining'), IP_SHINE_MS);
+        onCopied();
+      });
+    });
+
+    return releaseOthers;
+  }
+
+  /**
    * Clicking any item in the bottom strip copies the address. That item then
    * says "copied!" until it has scrolled off the screen.
    */
-  function initTickerCopy(ticker, address, announce) {
+  function initTickerCopy(ticker, address, announce, onCopied) {
     const track = ticker.querySelector('.ticker__track');
     let markedPairs = []; // each entry: the clicked item plus its twin in the other copy of the strip
     let checkTimer = 0;
@@ -217,6 +273,7 @@
 
       const didCopy = await copyText(address);
       announce(didCopy ? `Server IP copied: ${address}` : `Could not copy. The server IP is ${address}`);
+      if (didCopy) onCopied();
       if (!pair.length) return; // already marked: copied again, nothing to change
 
       pair.forEach((marked) => {
@@ -362,12 +419,10 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-      const target = event.target instanceof Element ? event.target : null;
-      const isStageEnter = event.key === 'Enter' && target === stage;
-      if (!(NEXT_KEYS.has(event.key) || isStageEnter)) return;
-      // Space belongs to a focused link or button; arrows only to form fields.
-      const ownsKey = ACTIVATION_KEYS.has(event.key) ? INTERACTIVE : FORM_FIELDS;
-      if (target && target.closest(ownsKey)) return;
+      const activate = event.target === stage && ['Enter', ' ', 'Spacebar'].includes(event.key);
+      const sideways = ['ArrowRight', 'ArrowLeft'].includes(event.key) &&
+        (event.target === stage || event.target === document.body);
+      if (!(activate || sideways) || stage.getBoundingClientRect().bottom <= 0) return;
       event.preventDefault();
       advance();
     });
@@ -380,10 +435,11 @@
     stage.addEventListener('touchend', (event) => {
       if (!touchStart) return;
       const touch = event.changedTouches[0];
-      const distance = Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y);
+      const dx = Math.abs(touch.clientX - touchStart.x);
+      const dy = Math.abs(touch.clientY - touchStart.y);
       touchStart = null;
       // Taps arrive as clicks; only real swipes are handled here.
-      if (distance >= SWIPE_MIN_PX) advance({ x: touch.clientX, y: touch.clientY });
+      if (dx >= SWIPE_MIN_PX && dx > dy) advance({ x: touch.clientX, y: touch.clientY });
     }, { passive: true });
     stage.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
 
@@ -392,10 +448,17 @@
     const announceCopy = createAnnouncer(document.getElementById('copy-status'));
     const ticker = document.querySelector('.ticker');
     const fireworks = ns.createFireworkFx(document.querySelector('.firework-fx'));
+    const confetti = ns.createConfettiFx();
+    const touchScreen = window.matchMedia('(hover: none)'); // phones and tablets: they never see the hover bubbles
+    const address = copyButton.dataset.ip || '';
+    const releaseIpLinks = initIpLinks(Array.from(document.querySelectorAll('.ip-link')), announceCopy, () => {
+      if (touchScreen.matches && !reducedMotion.matches) confetti.drop();
+    });
     initCopyButton(copyButton, announceCopy, () => {
+      releaseIpLinks(address);
       if (!reducedMotion.matches) fireworks.celebrate(copyButton.getBoundingClientRect());
     });
-    if (ticker) initTickerCopy(ticker, copyButton.dataset.ip || '', announceCopy);
+    if (ticker) initTickerCopy(ticker, address, announceCopy, () => releaseIpLinks(address));
 
     window.addEventListener('resize', () => {
       if (fx) fx.cancel();
