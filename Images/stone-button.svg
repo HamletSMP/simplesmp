@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 19">
+ <filter id="stone"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2"/><feColorMatrix type="saturate" values="0"/></filter>
+ <rect width="92" height="19" filter="url(#stone)" opacity=".34"/>
+</svg>

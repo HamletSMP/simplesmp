@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 170" shape-rendering="crispEdges">
+ <defs>
+  <linearGradient id="hide" x2="0" y2="1"><stop stop-color="#632712"/><stop offset=".06" stop-color="#974829"/><stop offset=".3" stop-color="#7c371c"/><stop offset=".9" stop-color="#914022"/><stop offset="1" stop-color="#54200e"/></linearGradient>
+  <radialGradient id="sheet"><stop stop-color="#fffdf5"/><stop offset=".86" stop-color="#fef9eb"/><stop offset="1" stop-color="#f9f1db"/></radialGradient>
+  <pattern id="stitch" width="5" height="11" patternUnits="userSpaceOnUse" y="14">
+   <path fill="#cb6a45" d="M1 0h2v2H2v5h1v2H1V8H0V1h1Z"/>
+   <path fill="#8f2417" d="M2 0h1v2H2v5h1v2H2V8H1V1h1Z"/>
+  </pattern>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".21" numOctaves="3"/></filter>
+ </defs>
+ <path fill="url(#hide)" stroke="#220d06" stroke-width="1.4" d="M1 6L6 1H132L137 6V164L132 169H6L1 164Z"/>
+ <path fill="none" stroke="#a55430" d="M2 8L8 2H131L135 6V161M4 165H130"/>
+ <path fill="#dac49f" d="M6 12L11 6H130V159L125 162H6Z"/>
+ <path fill="url(#sheet)" d="M6 12L11 7H126L129 12V149L122 161H6Z"/>
+ <path fill="#fffaf0" d="M10 13L15 9H105L110 12V9H123L127 15V56H125V82H127V142H120L116 154H14Z"/>
+ <path fill="#cdb794" d="M106 7h3v3zM126 8h2v6h-1v-4h-1zM128 18h1v15h-1zM126 41h1v25h-1zM127 98h1v39h-1zM118 161l8-10v-7h1v8l-7 9zM58 162v-2h1v2z"/>
+ <path fill="#eee2c9" d="M118 161l8-9 2 9z"/>
+ <path fill="#fffaf1" d="M121 161l5-7 1 7z"/>
+ <path fill="url(#stitch)" d="M10 14h4v147h-4z"/>
+ <path fill="none" stroke="#9b2819" d="M8 160v-4l3-5v10h2"/>
+ <path stroke="#522010" d="M1 37h4M1 146h4M132 134h5M133 34h4"/>
+ <rect x="3" y="3" width="132" height="163" opacity=".055" filter="url(#grain)"/>
+</svg>
