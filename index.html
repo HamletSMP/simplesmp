@@ -5,19 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Simple SMP — Minecraft survival server</title>
   <meta name="description" content="Simple SMP is a friendly Minecraft survival server. Explore, team up, build a shelter and hike the world.">
-  <meta name="theme-color" content="#0E1511">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="#000000">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src https://api.mcstatus.io; object-src 'none'; base-uri 'self'; form-action 'none'">
 
   <link rel="preload" as="image" href="Images/1-Explore.webp" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600&amp;family=Red+Hat+Display:wght@800;900&amp;display=swap">
-  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/hero.css?v=2">
 
+  <link rel="stylesheet" href="css/pages.css?v=34">
+  <script defer src="js/pages.js?v=3"></script>
+  <script defer src="js/rulebook.js?v=8"></script>
   <script defer src="js/explosion-fx.js"></script>
   <script defer src="js/boom-sound.js"></script>
   <script defer src="js/firework-fx.js"></script>
-  <script defer src="js/hero.js"></script>
+  <script defer src="js/confetti-fx.js"></script>
+  <script defer src="js/server-status.js?v=4"></script>
+  <script defer src="js/hero.js?v=4"></script>
   <script defer src="js/ticker.js"></script>
   <script defer src="js/menu.js"></script>
 </head>
@@ -25,12 +30,12 @@
 
   <header class="menu-bar">
     <div class="menu-bar__left">
-      <!-- The server address lives here, and only here. -->
+      <!-- The Java address: this button and the ticker copy it. How to Join has its own data-ip for Java and for Bedrock. -->
       <button class="copy-ip" type="button" data-ip="simplesmp.uk"><span class="copy-ip__label">Copy IP</span></button>
       <p class="sr-only" id="copy-status" role="status"></p>
     </div>
 
-    <a class="logo" href="./">Simple SMP</a>
+    <a class="logo" href="#home">Simple SMP</a>
 
     <div class="menu">
       <button class="menu__button" type="button" aria-expanded="false" aria-controls="site-menu">
@@ -38,42 +43,164 @@
         <span class="menu__chevron" aria-hidden="true"></span>
       </button>
       <nav class="menu__panel" id="site-menu" aria-label="Main navigation">
-        <a href="how-to-join.html"><span>How to Join</span></a>
-        <a href="world.html"><span>World</span></a>
-        <a href="rules.html"><span>Rules</span></a>
+        <a href="#how-to-join"><span>How to Join</span></a>
+        <a href="#world"><span>World</span></a>
+        <a href="#rules"><span>Rules</span></a>
       </nav>
     </div>
   </header>
 
-  <main class="hero">
-    <button class="sound-toggle" type="button" aria-pressed="false" aria-label="Explosion sound" title="Explosion sound: off">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/>
-        <g class="sound-toggle__on">
-          <path d="M15.5 9a4.5 4.5 0 0 1 0 6"/>
-          <path d="M18.5 6.5a8 8 0 0 1 0 11"/>
-        </g>
-        <g class="sound-toggle__off">
-          <path d="M16 9.5l5 5"/>
-          <path d="M21 9.5l-5 5"/>
-        </g>
-      </svg>
-    </button>
-    <div class="hero__stage" role="button" tabindex="0" aria-label="Show the next photo">
-      <div class="hero__shaker">
-        <img class="slide is-current" src="Images/1-Explore.webp" width="2560" height="1440" alt="Starry night path beside a timber cabin and a lit farm" fetchpriority="high" decoding="async" draggable="false">
-        <img class="slide" src="Images/2-Team.webp" width="1344" height="756" alt="Furnace room with a player in iron armour" fetchpriority="low" decoding="async" draggable="false">
-        <img class="slide" src="Images/3-Rule.webp" width="1344" height="756" alt="Spawn plaza at night with glowing lanterns" fetchpriority="low" decoding="async" draggable="false">
-        <img class="slide" src="Images/4-Shelter.webp" width="2560" height="1440" alt="Looking out through wooden double doors at a torchlit garden" fetchpriority="low" decoding="async" draggable="false">
-        <img class="slide" src="Images/5-Hike.webp" width="1344" height="756" alt="Lakeside forest below a tall cliff" fetchpriority="low" decoding="async" draggable="false">
+  <main>
+    <section class="hero" id="home" aria-label="Simple SMP">
+      <button class="sound-toggle" type="button" aria-pressed="false" aria-label="Explosion sound" title="Explosion sound: off">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/>
+          <g class="sound-toggle__on">
+            <path d="M15.5 9a4.5 4.5 0 0 1 0 6"/>
+            <path d="M18.5 6.5a8 8 0 0 1 0 11"/>
+          </g>
+          <g class="sound-toggle__off">
+            <path d="M16 9.5l5 5"/>
+            <path d="M21 9.5l-5 5"/>
+          </g>
+        </svg>
+      </button>
+      <div class="hero__stage" role="button" tabindex="0" aria-label="Show the next photo">
+        <div class="hero__shaker">
+          <img class="slide is-current" src="Images/1-Explore.webp" width="2560" height="1440" alt="Starry night path beside a timber cabin and a lit farm" fetchpriority="high" decoding="async" draggable="false">
+          <img class="slide" src="Images/2-Team.webp" width="1344" height="756" alt="Furnace room with a player in iron armour" fetchpriority="low" decoding="async" draggable="false">
+          <img class="slide" src="Images/3-Rule.webp" width="1344" height="756" alt="Spawn plaza at night with glowing lanterns" fetchpriority="low" decoding="async" draggable="false">
+          <img class="slide" src="Images/4-Shelter.webp" width="2560" height="1440" alt="Looking out through wooden double doors at a torchlit garden" fetchpriority="low" decoding="async" draggable="false">
+          <img class="slide" src="Images/5-Hike.webp" width="1344" height="756" alt="Lakeside forest below a tall cliff" fetchpriority="low" decoding="async" draggable="false">
 
-        <div class="word-stage" aria-hidden="true"></div>
-        <canvas class="hero__wreck" aria-hidden="true"></canvas>
-        <canvas class="hero__fx" aria-hidden="true"></canvas>
-        <div class="word-stage word-stage--blast" aria-hidden="true"></div>
+          <div class="word-stage" aria-hidden="true"></div>
+          <canvas class="hero__wreck" aria-hidden="true"></canvas>
+          <canvas class="hero__fx" aria-hidden="true"></canvas>
+          <div class="word-stage word-stage--blast" aria-hidden="true"></div>
+        </div>
       </div>
-    </div>
-    <p class="sr-only" id="hero-status" aria-live="polite"></p>
+      <p class="sr-only" id="hero-status" aria-live="polite"></p>
+    </section>
+
+    <section id="how-to-join" aria-labelledby="how-to-join-heading">
+      <img class="page-hero__photo" src="Page%20images/How%20to%20join.webp" alt="" width="2560" height="1440" loading="lazy" decoding="async">
+      <section class="page-hero">
+        <div class="page-hero__inner">
+          <h1 id="how-to-join-heading">How to Join</h1>
+        </div>
+      </section>
+
+      <div class="scatter scatter--join">
+        <p class="t t--head join__intro">It’s simple!</p>
+        <div class="join join--java">
+          <h2 class="t t--head t--head-sm">For Java:</h2>
+          <ol class="join__steps">
+            <li>Copy our IP <button class="ip-link" type="button" data-ip="simplesmp.uk" aria-label="Copy simplesmp.uk"><span class="ip-link__text">simplesmp.uk</span></button></li>
+            <li>Open Minecraft</li>
+            <li>Multiplayer, then Add Server</li>
+            <li>Paste the IP, press Done</li>
+            <li>Join and have fun!</li>
+          </ol>
+        </div>
+        <div class="join join--bedrock">
+          <h2 class="t t--head t--head-sm">For Bedrock:</h2>
+          <ol class="join__steps">
+            <li>Copy our IP <button class="ip-link" type="button" data-ip="mc.simplesmp.uk" aria-label="Copy mc.simplesmp.uk"><span class="ip-link__text">mc.simplesmp.uk</span></button></li>
+            <li>Open Minecraft, press Play</li>
+            <li>Servers, then Add Server</li>
+            <li>Paste the IP, press Save</li>
+            <li>Join and have fun!</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="world" aria-labelledby="world-heading">
+      <img class="page-hero__photo" src="Page%20images/World.webp" alt="" width="2560" height="1440" loading="lazy" decoding="async">
+      <section class="page-hero">
+        <div class="page-hero__inner">
+          <h1 id="world-heading">World</h1>
+          <p class="map-teaser"><strong>Interactive map</strong> coming soon</p>
+        </div>
+      </section>
+
+      <div class="scatter scatter--b">
+        <div class="server">
+          <!-- data-since is the launch time in GMT. -->
+          <div class="server__uptime" data-since="2026-12-19T20:41:23Z" hidden>
+            <p class="server__ticker">
+              <span class="server__unit"><b data-unit="days">0</b> days</span>
+              <span class="server__unit"><b data-unit="hours">0</b> hrs</span>
+              <span class="server__unit"><b data-unit="minutes">0</b> min</span>
+              <span class="server__unit"><b data-unit="seconds">0</b> sec</span>
+            </p>
+          </div>
+          <div class="server__foot">
+            <p class="server__since">Since we began</p>
+            <p class="server__status" data-server="simplesmp.uk" data-state="unknown"><span class="server__dot" aria-hidden="true"></span><span class="server__text">Checking the server…</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules" aria-labelledby="rules-heading">
+      <img class="page-hero__photo" src="Page%20images/Rules.webp" alt="" width="2560" height="1440" loading="lazy" decoding="async">
+      <section class="page-hero">
+        <div class="page-hero__inner">
+          <h1 id="rules-heading">Rules</h1>
+        </div>
+      </section>
+
+      <div class="scatter scatter--book">
+        <div class="rules__note">
+          <p>Our server is brand new, and we’ve been busy working on development. A broader rulebook will be made in due course.</p>
+          <p>Until then, here are the essentials.</p>
+        </div>
+        <div class="p-book">
+          <button class="icon-book" type="button" aria-label="Open the rulebook" aria-haspopup="dialog">
+            <canvas class="book-flip" width="1200" height="930" aria-hidden="true"></canvas>
+          </button>
+        </div>
+        <p class="t rules__note rules__open"><span class="is-click">Click the book to read.</span><span class="is-tap">Tap the book to read.</span></p>
+      </div>
+      <div class="mcbook" role="dialog" aria-modal="true" aria-label="Rulebook" hidden>
+        <div class="mcbook__book">
+          <div class="mcbook__panel">
+          <div class="mcbook__pages" aria-live="polite">
+            <section class="mc-page is-shown" aria-label="Page 1 of 5">
+              <p class="mc-page__no">Page 1 of 5</p>
+              <h2 class="mc-page__title"><img src="Images/rulebook-title.svg" width="768" height="152" alt="Rulebook"></h2>
+            </section>
+            <section class="mc-page" aria-label="Page 2 of 5">
+              <p class="mc-page__no">Page 2 of 5</p>
+              <h2>1. No hacking or cheating</h2>
+              <p>No hacked clients, xray, or exploits.</p>
+            </section>
+            <section class="mc-page" aria-label="Page 3 of 5">
+              <p class="mc-page__no">Page 3 of 5</p>
+              <h2>2. No griefing</h2>
+              <p>Don’t break or change what other people have built.</p>
+            </section>
+            <section class="mc-page" aria-label="Page 4 of 5">
+              <p class="mc-page__no">Page 4 of 5</p>
+              <h2>3. No stealing</h2>
+              <p>If it isn’t yours, leave it where it is.</p>
+            </section>
+            <section class="mc-page" aria-label="Page 5 of 5">
+              <p class="mc-page__no">Page 5 of 5</p>
+              <h2>4. Be nice to each other</h2>
+              <p>No bullying, hate or spam.</p>
+            </section>
+          </div>
+          <button class="mcbook__arrow mcbook__arrow--prev" type="button" aria-label="Previous page"><svg viewBox="0 0 18 10" aria-hidden="true"><path stroke="currentColor" stroke-width=".7" fill="#faf3e1" d="M1 5L3 2L6 5H10L12 3L10 1H17V8L15 6L12 9H5Z"/></svg></button>
+          <button class="mcbook__arrow mcbook__arrow--next" type="button" aria-label="Next page"><svg viewBox="0 0 18 10" aria-hidden="true"><path stroke="currentColor" stroke-width=".7" fill="#faf3e1" d="M1 5L3 2L6 5H10L12 3L10 1H17V8L15 6L12 9H5Z"/></svg></button>
+          </div>
+          <div class="mcbook__actions">
+            <button type="button" class="mcbook__close">Done</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- js/ticker.js repeats the address and mixes the Discord logo in at random spots (always two or
