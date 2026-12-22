@@ -595,13 +595,21 @@ body {
 
 /* The Discord logo, mixed in between the addresses. It is as wide as one address
    (ticker.js sets --ticker-logo-w) and sits in a slot the same size as an address
-   slot, so the spacing stays even. Not clickable. */
+   slot, so the spacing stays even. Clicking it opens the Discord invite (index.html). */
 .ticker__logo {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 12px calc(var(--ticker-gap) / 2) 10px;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.ticker__logo:hover img {
+  filter: drop-shadow(0 1px 2px rgb(var(--shade) / 0.6)) brightness(1.25);
 }
 
 .ticker__logo img {
