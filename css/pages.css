@@ -38,7 +38,8 @@ html.custom-bounce {
 }
 
 .edge-pull::before,
-.edge-pull > :is(.hero__stage, .sound-toggle, .page-hero__photo, .page-hero, .scatter) {
+.edge-pull > :is(.hero__stage, .sound-toggle, .page-hero, .scatter),
+.edge-pull > picture > .page-hero__photo {
   translate: 0 var(--pull);
 }
 
@@ -51,6 +52,9 @@ main > section::before {
   height: 100%;
   pointer-events: none;
 }
+
+/* On upright phones each photo swaps to a narrow crop (Images/phone), which needs far less memory. */
+picture { display: contents; }
 
 .page-hero__photo {
   display: block;
@@ -531,6 +535,11 @@ main > .hero::before {
   margin-bottom: -4%;
   pointer-events: none;
   filter: drop-shadow(0 9px 7px #0009);
+}
+
+/* Safari re-blurs the shadow on every frame of the book, so phones go without it. */
+@media (hover: none) {
+  .book-flip { filter: none; }
 }
 
 .icon-book:focus-visible { outline: 2px solid var(--color-teal-bright); }
