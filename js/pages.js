@@ -19,99 +19,10 @@
   const bottom = document.querySelector('#rules');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
-  // iPhone and iPad scroll natively: CSS scroll snap already moves one section per
-  // swipe, and scrolling from here as well made Safari fight itself.
+  // Swiping is left to the browser: CSS scroll snap moves one section at a time.
+  // iPhone and iPad also have their own bounce at the ends.
   const nativeBounce = navigator.maxTouchPoints > 0 && CSS.supports('-webkit-touch-callout', 'none');
   if (nativeBounce) return;
-
-  // One vertical gesture selects one adjacent screen. Leave room for
-  // normal reading in sections that overflow on small or zoomed screens.
-  const panels = Array.from(document.querySelectorAll('main > section'));
-  function destination(direction) {
-    const panel = panels.find(item => {
-      const rect = item.getBoundingClientRect();
-      return rect.top <= innerHeight / 2 && rect.bottom > innerHeight / 2;
-    });
-    if (!panel) return null;
-    const rect = panel.getBoundingClientRect();
-    if (direction > 0 ? rect.bottom > innerHeight + 2 : rect.top < -2) return null;
-    const next = panels[panels.indexOf(panel) + direction];
-    if (!next) return null;
-    const bounds = next.getBoundingClientRect();
-    return scrollY + (direction > 0 ? bounds.top : bounds.bottom - innerHeight);
-  }
-
-  let animation = 0;
-  function stopSlide() {
-    cancelAnimationFrame(animation);
-    animation = 0;
-    root.classList.remove('sliding');
-  }
-
-  function slideTo(end) {
-    const start = scrollY;
-    const time = performance.now();
-    const duration = reduced.matches ? 0 : 220 + 155 * Math.min(1, Math.abs(end - start) / innerHeight);
-    root.classList.add('sliding');
-    function draw(now) {
-      const t = duration ? Math.min(1, Math.max(0, (now - time) / duration)) : 1;
-      const progress = 1 - Math.pow(1 - t, 3);
-      window.scrollTo(0, start + (end - start) * progress);
-      if (t < 1) animation = requestAnimationFrame(draw);
-      else stopSlide();
-    }
-    draw(time);
-  }
-
-  // Trackpad momentum and rapid direction changes belong to the native
-  // scroll container. Only direct finger drags use the custom slide.
-  let swipe;
-  window.addEventListener('touchstart', event => {
-    if (event.touches.length !== 1 || root.classList.contains('has-book') || animation) return;
-    const finger = event.touches[0];
-    swipe = { x: finger.clientX, y: finger.clientY, start: scrollY, time: performance.now() };
-  }, { passive: true });
-
-  window.addEventListener('touchmove', event => {
-    if (!swipe || event.touches.length !== 1 || !event.cancelable) return;
-    const finger = event.touches[0];
-    const dy = swipe.y - finger.clientY;
-    if (!swipe.direction) {
-      if (!dy || Math.abs(finger.clientX - swipe.x) >= Math.abs(dy)) {
-        swipe = null;
-        return;
-      }
-      const end = destination(Math.sign(dy));
-      if (end === null) {
-        swipe = null;
-        return;
-      }
-      swipe.direction = Math.sign(dy);
-      swipe.end = end;
-      root.classList.add('sliding');
-    }
-    event.preventDefault();
-    swipe.distance = Math.max(0, dy * swipe.direction);
-    window.scrollTo(0, swipe.start + swipe.direction * Math.min(swipe.distance, Math.abs(swipe.end - swipe.start)));
-  }, { passive: false });
-
-  function finishSwipe(event) {
-    const drag = swipe;
-    swipe = null;
-    if (!drag || !drag.direction) return;
-    const speed = drag.distance / Math.max(1, performance.now() - drag.time);
-    const commit = drag.distance > innerHeight * 0.21 || (drag.distance > 24 && speed > 0.45);
-    slideTo(commit && event.type === 'touchend' ? drag.end : drag.start);
-  }
-  window.addEventListener('touchend', finishSwipe);
-  window.addEventListener('touchcancel', finishSwipe);
-  document.addEventListener('click', event => {
-    if (event.target.closest('a, button')) stopSlide();
-  }, true);
-  window.addEventListener('resize', () => {
-    if (animation) stopSlide();
-  });
-
   root.classList.add('custom-bounce');
 
   let edge = null;
